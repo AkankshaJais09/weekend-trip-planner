@@ -1,16 +1,16 @@
-import { useEffect } from "react";
-import { X, MapPin, Clock, Mountain, CheckCircle2, Compass } from "lucide-react";
-import "./DestinationModal.css";
+import { useEffect, useRef } from "react";
+import { X, MapPin, Clock, Mountain, CheckCircle2, Compass, Star } from "lucide-react";
 import { destinationImages, fallbackDestinationImage } from "../data/destinationImages";
 
 function DestinationModal({ destination, onClose, onPlanTrip }) {
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+    if (!destination) return undefined;
+    const previouslyFocused = document.activeElement;
+    closeButtonRef.current?.focus();
+    return () => previouslyFocused?.focus?.();
+  }, [destination, onClose]);
 
   if (!destination) return null;
 
@@ -20,12 +20,24 @@ function DestinationModal({ destination, onClose, onPlanTrip }) {
     <div
       className="modal-backdrop animate-fade-in"
       onClick={onClose}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+        if (event.key === "Tab") {
+          const focusable = dialogRef.current?.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+          if (!focusable?.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-dest-title"
     >
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="modal-content" onClick={(e) => e.stopPropagation()}>
         <button
+          ref={closeButtonRef}
           className="modal-close-btn"
           onClick={onClose}
           aria-label="Close modal"
@@ -37,14 +49,16 @@ function DestinationModal({ destination, onClose, onPlanTrip }) {
         <div className="modal-image-header">
           <img
             src={imgUrl}
-            alt={`High resolution view of ${destination.name}`}
+            alt={`Landscape view of ${destination.name}`}
+            width="1000"
+            height="560"
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = fallbackDestinationImage;
             }}
           />
           <div className="modal-image-overlay">
-            <span className="modal-rating-badge">⭐ {destination.rating} / 5.0</span>
+            <span className="modal-rating-badge"><Star size={13} fill="currentColor" aria-hidden="true" /> {destination.rating} / 5.0</span>
             <h2 id="modal-dest-title">{destination.name}</h2>
             <p><MapPin size={14} aria-hidden="true" /> {destination.state}, India</p>
           </div>

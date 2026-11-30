@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Compass, MapPin, Calendar, Heart, User, Menu, X, Sparkles, LogOut } from "lucide-react";
-import "./Navbar.css";
+import { Compass, MapPin, Calendar, Heart, User, Menu, X, LogOut } from "lucide-react";
 
 function Navbar({ activeTab, setActiveTab, onOpenAuth, user, onSignOut }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -8,7 +7,7 @@ function Navbar({ activeTab, setActiveTab, onOpenAuth, user, onSignOut }) {
   const navItems = [
     { id: "home", label: "Home", icon: Compass },
     { id: "explore", label: "Explore", icon: MapPin },
-    { id: "planner", label: "Trip Planner", icon: Calendar },
+    { id: "planner", label: "Planner", icon: Calendar },
     { id: "saved", label: "My Trips", icon: Heart },
   ];
 
@@ -33,7 +32,7 @@ function Navbar({ activeTab, setActiveTab, onOpenAuth, user, onSignOut }) {
           </div>
           <div className="brand-text">
             <span className="brand-title">Weekend<span className="text-accent">Escapes</span></span>
-            <span className="brand-subtitle">Smart Trip Planner</span>
+            <span className="brand-subtitle">The Himalayan field guide</span>
           </div>
         </button>
 
@@ -48,6 +47,8 @@ function Navbar({ activeTab, setActiveTab, onOpenAuth, user, onSignOut }) {
                 className={`nav-link ${isActive ? "active" : ""}`}
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? "page" : undefined}
+                disabled={item.disabled}
+                aria-disabled={item.disabled || undefined}
               >
                 <Icon className="nav-icon" size={17} aria-hidden="true" />
                 <span>{item.label}</span>
@@ -58,15 +59,6 @@ function Navbar({ activeTab, setActiveTab, onOpenAuth, user, onSignOut }) {
 
         {/* Right Actions */}
         <div className="navbar-actions">
-          <button 
-            className="btn-plan-now"
-            onClick={() => handleNavClick("planner")}
-            aria-label="Start Planning a Trip"
-          >
-            <Sparkles size={15} aria-hidden="true" />
-            <span>Plan Trip</span>
-          </button>
-
           <button
             className="btn-user-auth"
             onClick={user ? onSignOut : onOpenAuth}
@@ -101,6 +93,8 @@ function Navbar({ activeTab, setActiveTab, onOpenAuth, user, onSignOut }) {
                 className={`mobile-nav-link ${isActive ? "active" : ""}`}
                 onClick={() => handleNavClick(item.id)}
                 aria-current={isActive ? "page" : undefined}
+                disabled={item.disabled}
+                aria-disabled={item.disabled || undefined}
               >
                 <Icon size={18} aria-hidden="true" />
                 <span>{item.label}</span>

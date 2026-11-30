@@ -15,8 +15,8 @@ import {
   ArrowRight,
   X
 } from "lucide-react";
-import "./ExploreDestinations.css";
 import { destinationImages, fallbackDestinationImage } from "../data/destinationImages";
+import IndiaTripMap from "./IndiaTripMap";
 
 const SAMPLE_DESTINATIONS = [
   {
@@ -108,11 +108,15 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+  const scrollToMap = () => {
+    const map = document.getElementById("explore-map-section");
+    if (map) map.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="explore-container">
       {/* ── 1. TRAVEL HERO SECTION ── */}
-      <section className="explore-hero animate-fade-in" aria-label="Explore Destinations Hero">
+      <section className="explore-hero animate-fade-in reveal-on-scroll" aria-label="Explore Destinations Hero">
         <div className="explore-hero-backdrop">
           <div className="hero-gradient-orb orb-1"></div>
           <div className="hero-gradient-orb orb-2"></div>
@@ -122,16 +126,15 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
           <div className="explore-hero-text">
             <div className="explore-hero-badge">
               <Sparkles size={14} className="sparkle-icon" aria-hidden="true" />
-              <span>Handpicked Weekend Escapes • 4–9 Hrs Away</span>
+              <span>Field notes / Northern India / 4–9 hrs away</span>
             </div>
 
             <h1 className="explore-hero-title">
-              Find Your Next Weekend <span className="highlight-gradient">Sanctuary</span>
+              Find your<br /><span className="highlight-gradient">altitude.</span>
             </h1>
 
             <p className="explore-hero-subtitle">
-              Browse verified hill stations, alpine valleys, and adventure getaways optimized for short breaks.
-              Every destination is evaluated with real-time weather forecasts, travel hours, and transparent budgets.
+              Six ways into the mountains. Choose a place on the map, find the pace that fits, and leave the logistics to your route plan.
             </p>
 
             {/* Clear "Plan My Weekend" Primary CTA + Filter Secondary CTA */}
@@ -142,17 +145,17 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
                 aria-label="Plan My Weekend using AI Trip Planner"
               >
                 <Compass size={18} aria-hidden="true" />
-                <span>Plan My Weekend</span>
+                <span>Build a route</span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
 
               <button
                 className="btn-hero-filter"
-                onClick={scrollToFilters}
-                aria-label="Filter and browse destinations"
+                onClick={scrollToMap}
+                aria-label="Jump to the interactive destination map"
               >
                 <SlidersHorizontal size={17} aria-hidden="true" />
-                <span>Browse Destinations</span>
+                <span>Explore the map</span>
               </button>
             </div>
 
@@ -183,6 +186,8 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
               <img
                 src={destinationImages.Manali}
                 alt="Manali landscape"
+                width="640"
+                height="460"
                 loading="eager"
                 onError={(e) => {
                   e.currentTarget.onerror = null;
@@ -207,7 +212,9 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
         </div>
       </section>
 
-      {/* ── 2. FILTER & SEARCH SECTION ── */}
+      <div className="explore-atlas-layout">
+        <div className="explore-catalogue">
+      {/* ── SEARCH, FILTERS & DESTINATION INDEX ── */}
       <section
         id="explore-controls-section"
         className="explore-controls-section"
@@ -215,7 +222,7 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
       >
         <div className="controls-header">
           <div>
-            <h2 className="controls-heading">Explore Curated Destinations</h2>
+            <h2 className="controls-heading">Pick a direction.</h2>
             <p className="controls-subheading">
               Filter by travel vibe or search directly by city, state, or activity tag.
             </p>
@@ -231,7 +238,9 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
             <Search size={18} className="search-icon" aria-hidden="true" />
             <input
               type="text"
-              placeholder="Search by destination, state, or activity (e.g. trekking)..."
+              name="destination-search"
+              autoComplete="off"
+              placeholder="Search by place, region, or activity…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label="Search destinations by name, state, or activity"
@@ -263,7 +272,7 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
         </div>
       </section>
 
-      {/* ── 3. DESTINATIONS GRID / EMPTY STATE ── */}
+      {/* Destination index and empty state */}
       {filteredDestinations.length === 0 ? (
         <div className="explore-empty-state animate-fade-in" role="status">
           <div className="empty-icon-wrap">
@@ -292,7 +301,7 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
             return (
               <article
                 key={dest.name}
-                className="destination-card animate-fade-in"
+              className="destination-card animate-fade-in reveal-on-scroll"
                 role="listitem"
               >
                 {/* Image Container with Consistent 16:10 Aspect Ratio & Graceful Fallback */}
@@ -300,6 +309,8 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
                   <img
                     src={imgUrl}
                     alt={`Scenic landscape view of ${dest.name}, ${dest.state}`}
+                    width="720"
+                    height="540"
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
@@ -368,6 +379,12 @@ function ExploreDestinations({ onSelectDestination, onPlanForDestination, onPlan
           })}
         </div>
       )}
+        </div>
+        <aside className="explore-map-column" id="explore-map-section" aria-label="Destination map">
+          <div className="explore-map-heading"><span>FIELD ATLAS / 06 PLACES</span><h2>Make the map<br />your starting point.</h2><p>Pan the northern hills. Each pin is a possible version of your weekend.</p></div>
+          <IndiaTripMap onExplore={scrollToFilters} />
+        </aside>
+      </div>
     </div>
   );
 }

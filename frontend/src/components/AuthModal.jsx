@@ -1,28 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Compass, Lock, Mail, User, X } from "lucide-react";
 import { API_BASE } from "../lib/api";
-import "./AuthModal.css";
 
 function AuthModal({ isOpen, onClose, onAuthSuccess }) {
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
   const [isSignUp, setIsSignUp] = useState(false);
   const [formData, setFormData] = useState({ name: "", email: "", password: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
+  const handleClose = () => {
+    setFormData((value) => ({ ...value, password: "" }));
+    setError("");
+    setSubmitted(false);
+    onClose();
+  };
+
   useEffect(() => {
-    if (!isOpen) {
-      setFormData((value) => value.password ? { ...value, password: "" } : value);
-      setError((value) => value ? "" : value);
-      setSubmitted((value) => value ? false : value);
-      return undefined;
-    }
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    if (isOpen) window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+    if (!isOpen) return undefined;
+    const previouslyFocused = document.activeElement;
+    closeButtonRef.current?.focus();
+    return () => previouslyFocused?.focus?.();
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -47,8 +48,7 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }) {
       onAuthSuccess(payload.user, payload.expires_at);
       setSubmitted(true);
       window.setTimeout(() => {
-        setSubmitted(false);
-        onClose();
+        handleClose();
       }, 650);
     } catch (requestError) {
       setError(requestError instanceof TypeError
@@ -66,9 +66,19 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   };
 
   return (
-    <div className="auth-backdrop animate-fade-in" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-      <div className="auth-modal-card" onClick={(event) => event.stopPropagation()}>
-        <button className="auth-close-btn" onClick={onClose} aria-label="Close authentication dialog"><X size={18} /></button>
+    <div className="auth-backdrop animate-fade-in" onClick={handleClose} onKeyDown={(event) => {
+      if (event.key === "Escape") handleClose();
+      if (event.key === "Tab") {
+        const focusable = dialogRef.current?.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    }} role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div ref={dialogRef} className="auth-modal-card" onClick={(event) => event.stopPropagation()}>
+        <button ref={closeButtonRef} className="auth-close-btn" onClick={handleClose} aria-label="Close authentication dialog"><X size={18} /></button>
         <div className="auth-header">
           <div className="auth-logo"><Compass size={22} className="auth-compass" aria-hidden="true" /></div>
           <h2 id="auth-modal-title">{isSignUp ? "Create your account" : "Welcome back"}</h2>

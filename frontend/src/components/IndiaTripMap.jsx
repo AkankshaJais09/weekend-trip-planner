@@ -1,14 +1,13 @@
 import { useEffect, useRef } from "react";
 import { Compass, LocateFixed, Plus, Minus, Sparkles } from "lucide-react";
-import "./IndiaTripMap.css";
 
 const stops = [
-  { name: "Dharamshala", state: "Himachal Pradesh", icon: "☁" },
-  { name: "Manali", state: "Himachal Pradesh", icon: "⌁" },
-  { name: "Kasol", state: "Himachal Pradesh", icon: "✳" },
-  { name: "Rishikesh", state: "Uttarakhand", icon: "〰" },
-  { name: "Dalhousie", state: "Himachal Pradesh", icon: "✦" },
-  { name: "Shimla", state: "Himachal Pradesh", icon: "⌂" },
+  { name: "Dharamshala", state: "Himachal Pradesh", icon: "1" },
+  { name: "Manali", state: "Himachal Pradesh", icon: "2" },
+  { name: "Kasol", state: "Himachal Pradesh", icon: "3" },
+  { name: "Rishikesh", state: "Uttarakhand", icon: "4" },
+  { name: "Dalhousie", state: "Himachal Pradesh", icon: "5" },
+  { name: "Shimla", state: "Himachal Pradesh", icon: "6" },
 ];
 
 export default function IndiaTripMap({ onExplore }) {
@@ -34,7 +33,7 @@ export default function IndiaTripMap({ onExplore }) {
           if (!script.isConnected) document.body.appendChild(script);
         });
       }
-      if (!mapRef.current || mapInstance.current) return;
+    if (!mapRef.current || mapInstance.current) return;
       const map = window.L.map(mapRef.current, { zoomControl: false, scrollWheelZoom: true }).setView([29.5, 78.2], 5);
       mapInstance.current = map;
       window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }).addTo(map);
@@ -55,7 +54,7 @@ export default function IndiaTripMap({ onExplore }) {
   return <section className="india-map-panel" aria-label="Interactive map of India">
     <div ref={mapRef} className="india-map-frame" role="application" aria-label="Pan and zoom map of northern India" />
     <div className="map-wash" />
-    <header className="map-topbar"><div className="map-title-lockup"><span className="map-logo"><Compass size={20} /></span><span><strong>India, your way</strong><small>Find your next weekend escape</small></span></div><span className="map-live"><i /> LIVE MAP</span></header>
+    <header className="map-topbar"><div className="map-title-lockup"><span className="map-logo"><Compass size={20} aria-hidden="true" /></span><span><strong>India, your way</strong><small>Find your next weekend escape</small></span></div><span className="map-live">INTERACTIVE MAP</span></header>
     <div className="map-region-label">NORTHERN INDIA <span>·</span> HIMALAYAS</div>
     <div className="map-controls"><button aria-label="Center map" onClick={resetView}><LocateFixed size={18} /></button><div className="map-control-divider"/><button aria-label="Zoom in" onClick={() => adjustZoom(1)}><Plus size={20} /></button><button aria-label="Zoom out" onClick={() => adjustZoom(-1)}><Minus size={20} /></button></div>
     <div className="map-bottom-card"><span className="map-bottom-icon"><Sparkles size={16} /></span><span><strong>Weekend-worthy places</strong><small>Explore 6 curated hill escapes</small></span><button onClick={onExplore} aria-label="Explore curated destinations">↗</button></div>
